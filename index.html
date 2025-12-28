@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GALAXY SUPREME V10 - ADMIN UPDATE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@200;400;600;900&family=Orbitron:wght@400;900&display=swap');
+        
+        :root {
+            --primary: #a020f0; --accent: #00ffff; --bg: #05050a;
+            --success: #00ff88; --pending: #ffcc00; --fail: #ff4d4d;
+            --glass: rgba(10, 10, 25, 0.9);
+        }
+
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--bg); color: white; overflow: hidden; }
+
+        #star-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .universe-engine { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 1; pointer-events: none; transition: 1.5s; }
+        .sun { width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, #fff, var(--primary), transparent 70%); box-shadow: 0 0 100px var(--primary); animation: pulse 4s infinite alternate; }
+        @keyframes pulse { from { transform: scale(1) rotate(0deg); opacity: 0.5; } to { transform: scale(1.2) rotate(10deg); opacity: 0.9; } }
+        body.state-dashboard .universe-engine { opacity: 0; transform: scale(0.5); visibility: hidden; }
+
+        .glass-card { background: var(--glass); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; backdrop-filter: blur(20px); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .auth-container { width: 480px; padding: 40px; position: relative; z-index: 10; max-height: 90vh; overflow-y: auto; }
+        
+        input, select { background: rgba(255,255,255,0.05); border: 1px solid #333; color: white; padding: 14px; border-radius: 12px; width: 100%; margin-bottom: 12px; outline: none; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 15px var(--primary); }
+
+        .btn { background: var(--primary); color: white; border: none; padding: 15px; border-radius: 12px; cursor: pointer; font-weight: 900; width: 100%; text-transform: uppercase; }
+        .btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 20px var(--primary); }
+        .btn:disabled { background: #444; cursor: not-allowed; opacity: 0.6; }
+
+        #dashboard { display: none; height: 100vh; grid-template-columns: 300px 1fr; position: relative; z-index: 10; }
+        aside { background: rgba(5, 5, 10, 0.95); border-right: 1px solid #222; padding: 30px; display: flex; flex-direction: column; }
+        .menu-item { padding: 16px; border-radius: 12px; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; opacity: 0.5; font-weight: 600; }
+        .menu-item.active, .menu-item:hover { opacity: 1; background: rgba(160, 32, 240, 0.15); border-left: 4px solid var(--accent); color: var(--accent); }
+        
+        main { flex: 1; overflow-y: auto; padding: 40px; background: rgba(0,0,0,0.3); }
+
+        .admin-section { background: rgba(255,255,255,0.03); padding: 25px; border-radius: 20px; margin-bottom: 25px; border: 1px solid #333; }
+        .table-res { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .table-res th { text-align: left; padding: 15px; background: var(--primary); color: white; }
+        .table-res td { padding: 15px; border-bottom: 1px solid #222; font-size: 0.9rem; }
+
+        .subcat-box { height: 350px; border-radius: 30px; background-size: cover; background-position: center; position: relative; overflow: hidden; cursor: pointer; border: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; }
+        .subcat-overlay { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.85); padding: 20px; text-align: center; backdrop-filter: blur(5px); }
+
+        .stock-tag { background: var(--accent); color: #000; padding: 2px 8px; border-radius: 5px; font-weight: bold; font-size: 0.8rem; }
+        .btn-del { background: var(--fail); color: white; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body class="state-login">
+
+    <canvas id="star-canvas"></canvas>
+    <div class="universe-engine"><div class="sun"></div></div>
+
+    <section id="auth-section" style="height:100vh; display:flex; align-items:center; justify-content:center;">
+        <div class="glass-card auth-container">
+            <div style="display:flex; gap:25px; margin-bottom:30px; justify-content:center;">
+                <h2 id="tab-l" onclick="toggleAuth('l')" style="cursor:pointer; font-weight:900;">LOGIN</h2>
+                <h2 id="tab-r" onclick="toggleAuth('r')" style="cursor:pointer; opacity:0.3; font-weight:900;">REGISTER</h2>
+            </div>
+            <div id="login-form">
+                <input type="text" id="l-u" placeholder="ชื่อผู้ใช้งาน">
+                <input type="password" id="l-p" placeholder="รหัสผ่าน">
+                <button class="btn" onclick="login()">เข้าสู่ระบบกาแล็กซี่</button>
+            </div>
+            <div id="reg-form" style="display:none">
+                <input type="text" id="r-u" placeholder="ตั้งชื่อผู้ใช้งาน">
+                <input type="password" id="r-p" placeholder="ตั้งรหัสผ่าน">
+                <input type="password" id="r-p-confirm" placeholder="ยืนยันรหัสผ่านอีกครั้ง">
+                <input type="email" id="r-e" placeholder="ที่อยู่อีเมล">
+                <input type="email" id="r-e-confirm" placeholder="ยืนยันอีเมลอีกครั้ง">
+                <button class="btn" onclick="register()" style="background:var(--accent); color:#000">สร้างบัญชีผู้ใช้</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard">
+        <aside>
+            <div style="text-align:center; margin-bottom:40px">
+                <h1 style="font-family:'Orbitron'; color:var(--primary); margin:0">GALAXY</h1>
+                <small style="letter-spacing:5px">SUPREME V10</small>
+            </div>
+            <div class="menu-item active" id="m-shop" onclick="currentView='lobby'; showPage('shop')">🛒 ตลาดสินค้า</div>
+            <div class="menu-item" id="m-topup" onclick="showPage('topup')">💎 เติมเงิน</div>
+            <div class="menu-item" id="m-history" onclick="showPage('history')">📋 ประวัติการซื้อ</div>
+            <div id="admin-menu" class="menu-item" style="display:none; color:var(--accent); border:1px solid var(--accent)" onclick="showPage('admin')">🛡️ แผงควบคุมแอดมิน</div>
+            <button class="btn" onclick="location.reload()" style="margin-top:auto; background:var(--fail)">ออกจากระบบ</button>
+        </aside>
+
+        <main>
+            <div id="header-ui" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:35px">
+                <div>
+                    <h2 id="user-welcome" style="margin:0">ยินดีต้อนรับ</h2>
+                    <small id="user-email" style="opacity:0.5"></small>
+                </div>
+                <div style="background:rgba(255,255,255,0.05); padding:15px 30px; border-radius:20px; border:1px solid #333; text-align:right">
+                    <small>เครดิตของคุณ</small>
+                    <div id="user-money" style="color:var(--success); font-size:1.8rem; font-weight:900">฿0</div>
+                </div>
+            </div>
+            <div id="main-content"></div>
+        </main>
+    </section>
+
+    <script>
+        // --- ส่วนที่แก้ไขชื่อ Admin และ รหัสผ่าน ---
+        let users = JSON.parse(localStorage.getItem('galaxy_v10_db')) || [
+            { user: 'galaxy1', pass: 'ga2554', email: 'admin@galaxy.com', money: 9999, role: 'admin' },
+            { user: 'galaxy2', pass: 'ga2554', email: 'admin@galaxy.com', money: 9999, role: 'admin' },
+            { user: 'galaxy3', pass: 'ga2554', email: 'admin@galaxy.com', money: 9999, role: 'admin' }
+        ];
+        
+        let items = JSON.parse(localStorage.getItem('galaxy_v10_stock')) || [
+            { id: 1, name: 'ไก่ตัน 6 เผ่า V4', price: 150, stock: 10, cat: 'ไอดี', img: 'https://img5.jpnn.com/foto/bank/images/blox-fruits.jpg' }
+        ];
+        let settings = JSON.parse(localStorage.getItem('galaxy_v10_settings')) || {
+            imgBlox: 'https://img5.jpnn.com/foto/bank/images/blox-fruits.jpg',
+            imgID: 'https://r2.community.playstation.net/01/f9/06/f0e34c6792f447f5a6b0c2a7f5f403e9.jpg',
+            imgFarm: 'https://i.ytimg.com/vi/E8T6Y3M_m0A/maxresdefault.jpg'
+        };
+        let orders = JSON.parse(localStorage.getItem('galaxy_v10_orders')) || [];
+
+        let currentUser = null;
+        let currentView = 'lobby';
+        let currentCat = '';
+
+        function save() {
+            localStorage.setItem('galaxy_v10_db', JSON.stringify(users));
+            localStorage.setItem('galaxy_v10_stock', JSON.stringify(items));
+            localStorage.setItem('galaxy_v10_settings', JSON.stringify(settings));
+            localStorage.setItem('galaxy_v10_orders', JSON.stringify(orders));
+        }
+
+        function toggleAuth(mode) {
+            document.getElementById('login-form').style.display = mode === 'l' ? 'block' : 'none';
+            document.getElementById('reg-form').style.display = mode === 'r' ? 'block' : 'none';
+            document.getElementById('tab-l').style.opacity = mode === 'l' ? '1' : '0.3';
+            document.getElementById('tab-r').style.opacity = mode === 'r' ? '1' : '0.3';
+        }
+
+        function login() {
+            const u = document.getElementById('l-u').value, p = document.getElementById('l-p').value;
+            const user = users.find(x => x.user === u && x.pass === p);
+            if(!user) return alert('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+            currentUser = user;
+            document.body.className = 'state-dashboard';
+            document.getElementById('auth-section').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'grid';
+            if(user.role === 'admin') document.getElementById('admin-menu').style.display = 'flex';
+            updateUI(); showPage('shop');
+        }
+
+        function register() {
+            const u = document.getElementById('r-u').value, p = document.getElementById('r-p').value, pc = document.getElementById('r-p-confirm').value, e = document.getElementById('r-e').value, ec = document.getElementById('r-e-confirm').value;
+            if(!u || !p || !e) return alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+            if(p !== pc) return alert('รหัสผ่านไม่ตรงกัน');
+            if(e !== ec) return alert('อีเมลไม่ตรงกัน');
+            if(users.find(x => x.user === u)) return alert('ชื่อผู้ใช้นี้ถูกใช้งานแล้ว');
+            users.push({ user: u, pass: p, email: e, money: 0, role: 'user' });
+            save(); alert('สมัครสมาชิกสำเร็จ!'); toggleAuth('l');
+        }
+
+        function updateUI() {
+            document.getElementById('user-welcome').innerText = `สวัสดีคุณ ${currentUser.user}`;
+            document.getElementById('user-email').innerText = currentUser.email;
+            document.getElementById('user-money').innerText = `฿${currentUser.money.toLocaleString()}`;
+        }
+
+        function showPage(page) {
+            const cont = document.getElementById('main-content');
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            if(document.getElementById('m-'+page)) document.getElementById('m-'+page).classList.add('active');
+
+            if(page === 'shop') renderShop();
+            else if(page === 'admin') renderAdmin();
+            else if(page === 'history') {
+                const myOrders = orders.filter(o => o.owner === currentUser.user).reverse();
+                cont.innerHTML = `<h1>📋 ประวัติการสั่งซื้อ</h1>` + 
+                (myOrders.length ? myOrders.map(o => `<div class="glass-card" style="padding:20px; margin-bottom:15px">
+                    <b>${o.itemName}</b> - <span style="color:var(--success)">฿${o.price}</span><br><small style="opacity:0.5">${o.date}</small>
+                </div>`).join('') : '<p>ยังไม่มีประวัติการซื้อ</p>');
+            }
+            else if(page === 'topup') {
+                cont.innerHTML = `<h1>💎 เติมเงิน</h1><div class="glass-card" style="padding:30px; text-align:center">
+                    <p>ระบบเติมเงินอัตโนมัติ (จำลอง)</p>
+                    <button class="btn" onclick="currentUser.money+=100; save(); updateUI(); alert('เติมเงิน 100 บาทสำเร็จ!')">เติมเงิน 100 บาท</button>
+                </div>`;
+            }
+        }
+
+        function renderShop() {
+            const cont = document.getElementById('main-content');
+            if(currentView === 'lobby') {
+                cont.innerHTML = `<h2>🎮 เลือกเกมที่ต้องการ</h2>
+                <div class="subcat-box" onclick="currentView='subcat'; renderShop()" style="background-image:url('${settings.imgBlox}'); height:400px">
+                    <div class="subcat-overlay"><h1>Blox Fruit</h1><p>เข้าชมหมวดหมู่สินค้าของเกมนี้</p></div>
+                </div>`;
+            } else if(currentView === 'subcat') {
+                cont.innerHTML = `<button onclick="currentView='lobby'; renderShop()" style="margin-bottom:20px; color:white; background:none; border:1px solid #555; padding:10px 20px; border-radius:10px; cursor:pointer">⬅️ ย้อนกลับ</button>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:25px">
+                    <div class="subcat-box" onclick="currentCat='ไอดี'; currentView='products'; renderShop()" style="background-image:url('${settings.imgID}')">
+                        <div class="subcat-overlay"><h3>หมวดหมู่: ไอดีไก่ตัน</h3></div>
+                    </div>
+                    <div class="subcat-box" onclick="currentCat='บริการหาของ'; currentView='products'; renderShop()" style="background-image:url('${settings.imgFarm}')">
+                        <div class="subcat-overlay"><h3>หมวดหมู่: บริการฟาร์ม</h3></div>
+                    </div>
+                </div>`;
+            } else if(currentView === 'products') {
+                let list = items.filter(i => i.cat === currentCat);
+                cont.innerHTML = `<button onclick="currentView='subcat'; renderShop()" style="margin-bottom:20px; color:white; background:none; border:1px solid #555; padding:8px 15px; border-radius:10px; cursor:pointer">⬅️ ย้อนกลับ</button>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:25px">
+                    ${list.map(i => {
+                        const isOut = i.stock <= 0;
+                        return `<div class="glass-card" style="padding:20px; text-align:center">
+                            <img src="${i.img}" style="width:100%; height:180px; object-fit:cover; border-radius:15px; margin-bottom:15px">
+                            <h3 style="margin:5px 0">${i.name}</h3>
+                            <div style="margin-bottom:10px">สต๊อก: <span class="stock-tag" style="${isOut?'background:var(--fail);color:white':''}">${isOut?'สินค้าหมด':i.stock+' ชิ้น'}</span></div>
+                            <h2 style="color:var(--success); margin-bottom:15px">฿${i.price}</h2>
+                            <button class="btn" onclick="buyItem(${i.id})" ${isOut?'disabled':''}>${isOut?'สินค้าหมด':'สั่งซื้อสินค้า'}</button>
+                        </div>`
+                    }).join('')}
+                </div>`;
+            }
+        }
+
+        function buyItem(id) {
+            const i = items.find(x => x.id === id);
+            if(i.stock <= 0) return alert('สินค้าหมดแล้ว!');
+            if(currentUser.money < i.price) return alert('เครดิตไม่เพียงพอ');
+            i.stock--;
+            currentUser.money -= i.price;
+            orders.push({ owner: currentUser.user, itemName: i.name, price: i.price, date: new Date().toLocaleString() });
+            save(); updateUI(); renderShop(); alert('สั่งซื้อสำเร็จ!');
+        }
+
+        function renderAdmin() {
+            const cont = document.getElementById('main-content');
+            cont.innerHTML = `
+                <h1>🛡️ แผงควบคุมผู้ดูแลระบบ</h1>
+                <div class="admin-section">
+                    <h3>🖼️ ปรับแต่งรูปภาพหน้าเว็บ (URL)</h3>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
+                        <div>รูปหน้า Blox Fruit: <input id="set-img-blox" value="${settings.imgBlox}"></div>
+                        <div>รูปหมวดไอดี: <input id="set-img-id" value="${settings.imgID}"></div>
+                        <div style="grid-column: span 2">รูปหมวดฟาร์ม: <input id="set-img-farm" value="${settings.imgFarm}"></div>
+                    </div>
+                    <button class="btn" onclick="saveSettings()" style="background:var(--accent); color:#000; margin-top:10px">บันทึกรูปภาพทั้งหมด</button>
+                </div>
+
+                <div class="admin-section">
+                    <h3>📦 เพิ่มสินค้าเข้าสต๊อก (ระบุจำนวนสต๊อก)</h3>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px">
+                        <input id="n-n" placeholder="ชื่อสินค้า">
+                        <input id="n-p" type="number" placeholder="ราคา (บาท)">
+                        <input id="n-s" type="number" placeholder="จำนวนสต๊อก" value="1">
+                        <select id="n-c"><option value="ไอดี">หมวดไอดี</option><option value="บริการหาของ">หมวดบริการฟาร์ม</option></select>
+                        <input id="n-i" placeholder="URL รูปสินค้า" style="grid-column: span 2">
+                    </div>
+                    <button class="btn" onclick="addItem()" style="margin-top:10px; background:var(--success); color:#000">เพิ่มสินค้าและจำนวนลงระบบ</button>
+                </div>
+
+                <div class="admin-section">
+                    <h3>🛒 จัดการสต๊อกสินค้า</h3>
+                    <table class="table-res">
+                        <tr><th>สินค้า</th><th>ราคา</th><th>หมวดหมู่</th><th>สต๊อก</th><th>จัดการ</th></tr>
+                        ${items.map(i => `<tr><td>${i.name}</td><td>฿${i.price}</td><td>${i.cat}</td><td><b style="color:var(--accent)">${i.stock}</b></td><td><button class="btn-del" onclick="delItem(${i.id})">ลบ</button></td></tr>`).join('')}
+                    </table>
+                </div>
+            `;
+        }
+
+        function saveSettings() {
+            settings.imgBlox = document.getElementById('set-img-blox').value;
+            settings.imgID = document.getElementById('set-img-id').value;
+            settings.imgFarm = document.getElementById('set-img-farm').value;
+            save(); alert('บันทึกรูปภาพแล้ว');
+        }
+
+        function addItem() {
+            const n = document.getElementById('n-n').value, p = document.getElementById('n-p').value, s = document.getElementById('n-s').value, c = document.getElementById('n-c').value, i = document.getElementById('n-i').value;
+            if(!n || !p || !s) return alert('กรุณากรอก ชื่อ, ราคา และ จำนวนสต๊อก');
+            items.push({ id: Date.now(), name: n, price: parseInt(p), stock: parseInt(s), cat: c, img: i || settings.imgBlox });
+            save(); renderAdmin();
+        }
+
+        function delItem(id) {
+            if(confirm('ลบสินค้า?')) { items = items.filter(x => x.id !== id); save(); renderAdmin(); }
+        }
+
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            stars = []; for(let i=0; i<150; i++) stars.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*1.5, d: Math.random()*0.5 });
+        }
+        function drawStars() {
+            ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle="white";
+            stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill(); s.y -= s.d; if(s.y<0) s.y=canvas.height; });
+            requestAnimationFrame(drawStars);
+        }
+        initStars(); drawStars();
+        window.onresize = initStars;
+    </script>
+</body>
+</html>
+</body>
+</html>
